@@ -11,10 +11,12 @@ public class PlayerController : MonoBehaviour
     [SerializeField] float moveForce = 20f;
     [SerializeField] float maxSpeed = 5f;
     [SerializeField] float lookXSpeed = 2f;
+    [SerializeField] GameObject _prefabProjectile;
 
     InputAction _moveInput;
     InputAction _lookInput;
     InputAction _jumpInput;
+    InputAction _interactInput;
     Animator _animator;
 
     Vector2 _move;
@@ -35,9 +37,11 @@ public class PlayerController : MonoBehaviour
         _moveInput = InputSystem.actions.FindAction("Move");
         _lookInput = InputSystem.actions.FindAction("Look");
         _jumpInput = InputSystem.actions.FindAction("Jump");
+        _interactInput = InputSystem.actions.FindAction("Interact");
         _moveInput.performed += ListenToMovement;
         _moveInput.canceled += ListenToZeroMovement;
         _jumpInput.performed += ListenToJump;
+        _interactInput.performed += Fire;
     }
 
     private void Start()
@@ -60,6 +64,12 @@ public class PlayerController : MonoBehaviour
     void ListenToJump(InputAction.CallbackContext ctx)
     {
         TryJump();
+    }
+
+    void Fire(InputAction.CallbackContext ctx)
+    {
+        GameObject d = Instantiate(_prefabProjectile, transform.position + 2 * transform.forward, transform.rotation);
+        Destroy(d, 5f);
     }
 
     private void Update()
@@ -135,7 +145,7 @@ public class PlayerController : MonoBehaviour
         {
             if (zSpeed >= xSpeed)
             {
-                if (zSpeed > 0.5f)
+                if (zSpeed > 0.8f)
                 {
                     ChangeAnimation("running");
                 } else
@@ -146,7 +156,7 @@ public class PlayerController : MonoBehaviour
             }
             else if (_animMove.x > EPSILON)
             {
-                if (xSpeed > 0.5f)
+                if (xSpeed > 0.8f)
                 {
                     ChangeAnimation("right strafe");
                 }
@@ -158,7 +168,7 @@ public class PlayerController : MonoBehaviour
             }
             else if (_animMove.x < -EPSILON)
             {
-                if (xSpeed > 0.5f)
+                if (xSpeed > 0.8f)
                 {
                     ChangeAnimation("left strafe");
                 }
@@ -201,6 +211,21 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    private void OnTriggerEnter(Collider other)
+    {
+
+    }
+
+    private void OnTriggerExit(Collider other)
+    {
+        this._groundTime = 0;
+    }
+
+    private void OnTriggerStay(Collider other)
+    {
+        this._groundTime++;
+    }
+
     private void OnEnable()
     {
         _moveInput.Enable();
@@ -220,5 +245,6 @@ public class PlayerController : MonoBehaviour
         _moveInput.performed -= ListenToMovement;
         _moveInput.canceled -= ListenToZeroMovement;
         _jumpInput.performed -= ListenToJump;
+        _interactInput.performed -= Fire;
     }
 }
