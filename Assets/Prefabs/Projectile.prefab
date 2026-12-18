@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 8728024173812727250}
   - component: {fileID: 4002184790130292346}
   - component: {fileID: 2087385125844272839}
-  - component: {fileID: -6283916170089219380}
+  - component: {fileID: 6506169618936625690}
   m_Layer: 0
   m_Name: Projectile
   m_TagString: Untagged
@@ -31,7 +31,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.1, y: 0.1, z: 0.1}
+  m_LocalScale: {x: 4, y: 4, z: 4}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 0}
@@ -108,11 +108,11 @@ SphereCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.5
+  m_Radius: 0.00001
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!54 &2087385125844272839
 Rigidbody:
@@ -141,7 +141,7 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &-6283916170089219380
+--- !u!114 &6506169618936625690
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -150,7 +150,17 @@ MonoBehaviour:
   m_GameObject: {fileID: 5154999703198146276}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 29806157e8eb84e4faf32d97330806a6, type: 3}
+  m_Script: {fileID: 11500000, guid: ded3a6afaee333a4d9df98988ce7074e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ProjectileController
-  _speed: 20
+  m_EditorClassIdentifier: Assembly-CSharp::RocketProjectile
+  speed: 400
+  lifetime: 8
+  explosionRadius: 25
+  explosionForce: 20
+  upwardModifier: 3
+  playerLayer:
+    serializedVersion: 2
+    m_Bits: 128
+  explosionPrefab: {fileID: 681482659633195389, guid: fda6c3cac8d175c4aaacc770d4d3d56e, type: 3}
+  explosionEventChannelId: 0
+  explosionEventChannel: {fileID: 11400000, guid: dfa829bd7dc6f924d992f0d9383a7d1c, type: 2}

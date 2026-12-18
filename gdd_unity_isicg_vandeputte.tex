@@ -1,0 +1,143 @@
+% 3DCGR Latex Template for Assignment Docs
+% 
+%-------------------------------------------------------------------
+
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{hyperref}
+\usepackage{cite}
+\usepackage[english]{babel}
+\usepackage{hyperref}
+\usepackage[nottoc]{tocbibind}
+\usepackage{subfig}
+\usepackage{graphicx}
+\usepackage{geometry}
+\geometry{margin=1in}
+
+\hypersetup{
+    colorlinks=true, linkcolor=black, filecolor=magenta, urlcolor=blue, citecolor = black,
+}
+
+\title{Stay on Track! - Jeu Unity}
+\author{\parbox{\textwidth}{\centering
+	Jules Vandeputte\quad-\quad M2 ISICG Limoges \\%
+	jules.vandeputte@etu.unilim.com
+}}
+\date{\today}
+\begin{document}
+
+\maketitle
+\begin{figure*}[h]
+\centering\includegraphics[width=8cm]{figures/stayontrack.png}
+\end{figure*}
+
+\begin{abstract}
+\textit{Stay on Track!} est un petit jeu 3D où vous devez survivre le plus longtemps possible sur le toit de deux trains. Avec un bon équilibre, cela semble facile, mais des ennemis de plus en plus nombreux vont apparaître pour vous pousser hors de se toit, vous forçant à vous écraser au sol. Malheureusement (ou heureusement, c'est vous qui déciderez), des ponts jonchent le chemins, et vous n'avez beau pas être bien grand, il va falloir baisser la tête. Comme si cela ne suffisait pas, un hélicoptère de combat est à vos trousses. Son équipage, bien que peu précis, tire des missiles explosifs sur le train, repoussant quiconque eut la malchance de se positionner sous leur feu.\\
+
+En clair, il va falloir tout donner pour rester sur ce train et garder la vie sauve, car tout va de plus en plus vite. Faites votre plus gros score ! 
+\end{abstract}
+
+\tableofcontents
+
+\section{Objectifs}
+\subsection{But initial}
+Quitte à faire un jeu par moi-même, autant utiliser des assets que j'ai réalisé par le passé. J'ai donc directement pensé à un jeu incluant un train, ou du moins une locomotive. Au final ce modèle n'est plus présent dans la scène du jeu, car je l'ai remplacé par un train plus réaliste, avec une texture et surtout relativement plus plat et rectangulaire.
+
+En posant le personnage principal sur le train l'idée est venue de faire un jeu où des ennemis pousseraient le joueur hors du train. L'inpiration principale a été \textit{Gang Beasts} mais je n'avais pas la rapidité suffisante pour faire un certain nombre d'attaques de corps à corps ni la logique pour attraper un ennemi. Tout en gardant ce très bon jeu en tête et ses mécaniques notamment de saut entre des camions en marche, j'ai ajouté un deuxième train et voulu que l'on puisse sauter de l'un à l'autre.
+Le but initialement pensé, et largement adapté au fil du développement fut simplement de rester le plus longtemps possible sur un train, et devoir éviter des obstacles comme des ponts et des tunnels.
+
+\subsection{Planification}
+Même si le temps réduit et le travail seul n'a pas permis d'effectuer une véritable gestion de projet, quelques étapes ont pu être identifiées.
+
+\subsubsection{Mouvement et animation de personnage}
+A ce stade cette étape avait déjà été partiellement faite pendant le cours de développement Unity et j'ai repris ma version pour être modifiée.
+\subsubsection{Mouvement des trains}
+Tout d'abord il faut comprendre comment faire avancer deux trains côte à côte dans un circuit fermé, pour donner l'illusion d'une ligne de train infinie.
+\subsubsection{Modélisation du terrain}
+Ensuite il faut déterminer à quoi ressembleraient la carte, la construire et la décorer avec certainement de la végétation et des textures. Ce serait le moment parfait pour la recherche d'assets et de textures, même sans rapport avec le terrain. Il faudrait également placer les obstacles à ce stade
+\subsubsection{Ennemis}
+Puis le gros de l'implémentation devrait arriver, avec notamment l'apparition d'ennemis, et la logique de collision avec les ponts.
+\subsubsection{Visuel}
+Une fois les mécaniques de jeu principales implémentées, il nous faut un visuel. C'est le moment d'implémenter une interface utilisateur (UI) et par la même occasion de gérer les états du jeu.
+\subsubsection{Audio}
+Avec le visuel, de l'audio sera sûrement requis, même si je ne maîtrise pas du tout cette partie.
+\subsubsection{Debug}
+Ce serait le bon moment de débugguer les problèmes rencontrés pendant le développement, et cette étape est à anticiper car elle peut être très longue.
+\subsubsection{Fonctionnalités supplémentaires}
+Ce serait le bon moment de débugguer les problèmes rencontrés pendant le développement, et cette étape est à anticiper car elle peut être très longue.
+\subsubsection{Debug}
+Enfin, selon le temps restant, il serait intéressant d'alterner entre ajouter des fonctionnalités supplémentaires et débugguer les éventuels nouveaux problèmes.
+
+\section{Implémentation}
+\subsection{Trains}
+Dossier : Assets/Scripts/Trains
+Les trains suivent un composant appelé "Spline Animate", cela leur permet de suivre le tracé d'une "Spline" à vitesse ou temps de complétion voulu(e). C'est la durée qui a été retenue pour ne pas avoir un train qui va indéfiniment partir devant, car pour avoir un tracé fermé, une spline est forcément plus grande que l'autre. La durée fait certes avancer un des deux trains un peu plus vite, mais cette avancée est comblée. De plus, il était initialement prévu que les trains se dépassent l'un puis l'autre pour un peu de dynamisme plutôt qu'avoir les deux à la même hauteur indéfiniment.
+
+Les deux trains ont chacun une surface solide (plate pour faciliter le gameplay) où l'on peut marcher, indiquée au joueur en jeu grâce à un shader la détourant. Entre les deux trains, un trigger existe pour faciliter des mécaniques de saut, et déterminer à tout moment sur quel trains les personnages se trouvent.
+
+Un shader (Shader Graph) \textit{SG\_SplineTrack.shadergraph} gère le visuel des rails, associé d'un script \textit{Assets/Scripts/Visual/SplineTrackRenderer.cs} pour générer un mesh suivant les splines, avec un visuel et une texture satisfaisants.
+
+Les trains vont plus vite à chaque tour.
+
+\subsection{Personnages}
+Dossier : Assets/Scripts/Characters
+Les personnages sont animés avec un animateur customisé et codé, pour pouvoir plus facilement gérer et modifier quelles animations appeler quand, pour quelle durée. Tous les personnages partagent une même base de code (CharacterBase) pour faciliter les chose et éviter la duplication. Notamment, les personnages ont un vecteur d'angle de regard et un vecteur de mouvement. Chez le joueur, cela correspond aux inputs clavier ZQSD et au mouvement de la souris. Chez le NPC, cela est simulé en forçant le regard toujours vers le joueur, et un mouvement constant (moins rapide que le joueur).
+
+Ensuite, ces valeurs sont utilisées pour mettre à jour la physiques des objets correspondants via un RigidBody.
+Les personnages ont tous des détections de collision avec :
+\begin{itemize}
+    \item Les autres personnages: dans ce cas les deux se repoussent.
+    \item Les trains: si on touche le haut du train alors on se pose dessus, sinon alors on est tombé. On programme donc une mort certaine avec un délai pour éviter toute tentative imprévue d'échapper à la défaite.
+    \item Le sol: quand un personnage touche le sol, les contraintes sur son Rigidbody sautent, du sang apparaît (via un prefab instancié, et un shader) et comme le personnage n'est plus lié au train, une force supplémentaire lui est appliquée pour simuler l'inertie du train. Si le joueur touche le sol, la camera passe en vue du dessus, attachée aux trains pour voir glisser et disparaître son personnage, puis c'est la défaite.
+    \item Les ponts: quand un personnage touche un pont, il s'arrête net face à celui-ci, du sang apparaît puis il tombe grâce à la gravité. Si un joueur touche un pont, il perd et la caméra s'attache au pont pour le voir glisser vers le bas.
+\end{itemize}
+
+Les personnages peuvent également sauter et s'accroupir. Sauter (avec un petit temps de récupération après atterrissage) permet surtout de passer d'un train à l'autre sans tomber. Les NPCs en sont capables également s'ils atteignent le bord d'un train. S'accroupir n'est effectué que par les joueurs, et permet de réduire l'orientation et la taille de leur hitbox (CapsuleCollider), permettant de passer sous les ponts sans problème. Les joueurs peuvent être poussés lorsqu'ils sont accroupis, mais ne peuvent pas bouger d'eux-mêmes.
+
+La caméra suit le joueur via un bras télescopique qui est un objet enfant du personnage. Lorsque le joueur bouge la souris horizontalement, son personnage tourne (le bras et la caméra avec), et verticalement, seul l'angle du bras bouge de haut en bas. Les trains n'ayant pas une échelle uniforme sur les 3 axes, mettre le personnage joueur en tant qu'enfant du train sur lequel il est fait que la vue se déforme selon l'angle. La position du joueur prend donc manuellement en compte la position du train.
+
+Les ennemis apparaissent aléatoirement sur les trains à une distance min du joueur, et plus rapidement à chaque tour.
+
+\subsection{Obstacles}
+Finalement le seul type d'obstacle existant est un pont. Celui-ci comporte un box collider non trigger pour arrêter dans leur course les personnages qui dépasseraient. Le prefab \textit{Bridge} comporte également un autre box collider cette fois-ci trigger, pour permettre d'activer une alerte visuelle de danger imminent.
+
+\subsection{Hélicoptère}
+L'idée m'est venue en changeant le mesh du train de chercher un hélicoptère et le faire tirer en direction du joueur, avec pour inspiration la fin de \textit{RV There Yet?}. Cependant les personnages n'ont pas de points de vie, tout le danger réside dans le fait de se faire pousser hors des trains. J'ai donc pensé à faire tirer des projectiles explosifs repoussant les personnages proches. Pour améliorer le visuel et la compréhension, le projectile n'étant pas très visible, un son et une instanciation de prefab couplée à un shader de "decal". Cela permet d'afficher une marque à l'endroit de l'impact, et de comprendre où le projectile est tombé. L'hélicoptère suit le train et suit le joueur du "regard", mais les projectiles sont lancés vers un point aléatoire en direction des trains.
+Pour quand même avoir une impression que l'hélicoptère vole sans avoir à animer ses pales réelles, un shader a été ajouté pour simuler leur rotation, même si on les voit peu avant de perdre.
+
+\subsection{UI}
+L'UI a été gérée assez classiquement, améliorée à la fin avec des visuels faits avec Paint.Net. C'est une interface de base et je n'ai pas eu le temps de me consacrer à réaliser une interface "professionnelle", ce qui je le sais peut prendre du temps sans être compliquée. Le jeu a des états (En jeu, Pause, Fin, etc..) et le \textit{GameManager.cs} gère les transitions d'état ainsi que leur logique associée.
+
+\section{Difficultés}
+Au départ, j'ai perdu pas mal de temps avec une fonctionnalité que je ne connaissais pas, les terrains dans Unity et le placement d'arbres. J'ai téléchargé des assets et j'ai tenté de les placer mais ils étaient en 2D puis quand très proche en 3D mais avec une belle texture manque rose. J'ai bien compris que c'est une sorte de LOD mais que je n'ai pas réussi à configurer (car j'ai remarqué dans pas mal de fonctionnalités intégrées que ma scène était à très grand échelle). Je me suis donc renseigné et suis parti sur des LOD group, en créant des modèles simplifiés des arbres avec Blender. Là j'ai pu ajuster la distance pour les LODs.
+J'ai personnellement eu beaucoup de mal avec des bugs liés aux actions et mouvement du joueur. Notamment sur l'interaction entre le saut, le déplacement et l'accroupissement, interdisant l'un pendant l'autre.
+Je ne suis pas satisfait du shader indiquant la hitbox de la platerforme du train, qui n'est pas agréable visuellement, mais je l'ai laissé car la surface du Mesh n'étant pas plate, je préfère que le joueur sache exactement où s'arrêter et sauter.
+Je ne maîtrise pas le côté audio et je n'ai pas eu le temps de beaucoup plus me renseigner, d'où la présence de seulement trois sons.
+
+Il y a encore pas mal de bugs, dont notamment le fait de ne pas pouvoir se coucher/se relever en étant proche du bord du train. La difficulté aussi n'augmente que tous les tours, ce qui rend le jeu assez facile assez longtemps.
+
+Un autre bug aperçu au moment de rendre le projet est que lorsque que l'on fait "Main menu" après avoir fait pause (échap), puis start, la partie ne recommence pas de zéro
+
+\section{Conclusion}
+Je n'ai pas calculé le temps passé sur le projet, mais je l'estime à une cinquantaine d'heures, surtout réparties sur les mois de novembre et décembre.
+
+Globalement le jeu manque de saveur, je ne suis pas super satisfait du résultat, mais ça reste respectable je pense pour le temps réduit (par rapport à un vrai jeu) sur lequel j'ai pu y passer.
+
+Cela dit, même si les contrôles ne sont pas très agréables, le concept initial est respecté et original et les quelques derniers ajouts de l'hélicoptère notamment rendent l'immersion un peu meilleure.
+Je m'attendais à peu près à obtenir un jeu du genre à la fin, avec ce niveau de détail et de finitions, donc je suis quand même content du travail accompli. A vos claviers !
+
+\section{Crédits}
+\noindent Concept, Gameplay, Programmation, UI, Tests, LODs: Jules Vandeputte
+
+\subsection{Assets}
+\begin{itemize}
+    \item Végétation: \url{https://quaternius.itch.io/stylized-nature-megakit}, LODs par Jules Vandeputte avec Blender
+    \item Personnages: \url{https://www.mixamo.com}
+    \item Trains: \url{https://sketchfab.com/3d-models/half-life-2-dr1a-dmu-0ccbfe4bbd9d4b9ea10d9c0bfb89b2e4}
+    \item Hélicoptère: \url{https://downloadfree3d.com/3d-models/aircraft/helicopter/v22-osprey/}
+    \item Texture de Briques: \url{https://www.poliigon.com/texture/reclaimed-dutch-bond-brick-wall-texture/8320}
+    \item Texture d'Herbe: \url{https://www.poliigon.com/texture/flat-grass-texture/4585}
+    \item Son de Train: Running Train sound effect | sfx /bgm | for videos/films, by ABHIGNAN
+    \item Son d'Impact: Punch \& Impact Sound Effects, by Celestial SFX
+\end{itemize}
+\end{document}

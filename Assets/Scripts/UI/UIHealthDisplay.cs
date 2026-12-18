@@ -5,6 +5,7 @@ public class UIHealthDisplay : MonoBehaviour
 {
     [Header("Event Channels (Input)")]
     [SerializeField] private IntEventChannelSO _onHealthChangedChannel;
+    [SerializeField] private int _channelId;
 
     [Header("UI References")]
     [SerializeField] private TextMeshProUGUI _healthText;
@@ -19,8 +20,11 @@ public class UIHealthDisplay : MonoBehaviour
         _onHealthChangedChannel.OnEventRaised -= UpdateHealthDisplay;
     }
 
-    void UpdateHealthDisplay(int currentHealth)
+    void UpdateHealthDisplay(int id, int currentHealth)
     {
-        _healthText.text = $"PV : {currentHealth}";
+        if (id == _channelId)
+        {
+            _healthText.text = $"PV : {currentHealth}";
+        }
     }
 }
